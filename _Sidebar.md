@@ -12,7 +12,8 @@
 - [[12. PeceivedFlag|PeceivedFlag]]
 - [[13. PercievedPowerUp|PercievedPowerUp]]
 - [[14. GameManager|GameManager]]
-- [[15. Creating your own AI|Creating your own AI]]
-- [[16. Spectating and testing|Spectating and testing]]
-- [[17. Quick Reference Guide|Quick Reference Guide]]
+- [[15. Agent factory|Agent factory]]
+- [[16. Creating your own AI|Creating your own AI]]
+- [[17. Spectating and testing|Spectating and testing]]
+- [[18. Quick Reference Guide|Quick Reference Guide]]
 
