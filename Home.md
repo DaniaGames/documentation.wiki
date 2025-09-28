@@ -44,21 +44,22 @@ Your AI agents compete in **real-time multiplayer matches** with:
 4. **[[08. BaseAI|BaseAI]]** - The foundation class for all AI agents
 5. **[[06. Agent|Agent]]** - Base agent functionality
 6. **[[07. Detectable|Detectable]]** - Team identification system
+7. **[[Agent Factory|Agent Factory]]** - Factory system for spawning and managing AI teams
 
 #### Perception & Data
-7. **[[11. PerceivedAgent|PerceivedAgent]]** - Enemy and ally information
-8. **[[12. PeceivedFlag|PeceivedFlag]]** - Flag data for CTF mode
-9. **[[13. PercievedPowerUp|PercievedPowerUp]]** - Power-up collection data
+8. **[[11. PerceivedAgent|PerceivedAgent]]** - Enemy and ally information
+9. **[[12. PeceivedFlag|PeceivedFlag]]** - Flag data for CTF mode
+10. **[[13. PercievedPowerUp|PercievedPowerUp]]** - Power-up collection data
 
 #### Game Modes & Systems
-10. **[[10. Capture the flag|Capture the flag]]** - CTF game mode mechanics
-11. **[[09. Controlpoint|Controlpoint]]** - Control Point game mode
-12. **[[14. GameManager|GameManager]]** - Global game state access
+11. **[[10. Capture the flag|Capture the flag]]** - CTF game mode mechanics
+12. **[[09. Controlpoint|Controlpoint]]** - Control Point game mode
+13. **[[14. GameManager|GameManager]]** - Global game state access
 
 #### Tools & Testing
-13. **[[16. Spectating and testing|Spectating and testing]]** - Debug and test your AI
-14. **[[04. In‐Game Menu|In‐Game Menu]]** - Navigation and settings
-15. **[[05. Keybinds|Keybinds]]** - Keyboard shortcuts
+14. **[[16. Spectating and testing|Spectating and testing]]** - Debug and test your AI
+15. **[[04. In‐Game Menu|In‐Game Menu]]** - Navigation and settings
+16. **[[05. Keybinds|Keybinds]]** - Keyboard shortcuts
 
 ---
 
@@ -66,6 +67,13 @@ Your AI agents compete in **real-time multiplayer matches** with:
 
 ### 📖 Essential References
 - **[[17. Quick Reference Guide|Quick Reference Guide]]** - Complete API reference with examples
+- **[[AgentFactory|AgentFactory]]** - Complete factory system guide for team management
+
+### 🏭 Factory System
+- **Simplified AI Creation** - Use templates: Create → AIGame → AI Agent
+- **Easy Factory Setup** - Use templates: Create → AIGame → Agent Factory
+- **Multiple AI Types** - Create hybrid teams with different agent behaviors
+- **Automatic Team Management** - Core system handles instantiation and team sizing
 
 ### ⚙️ Configuration
 - **[[03. Gameplay settings|Gameplay settings]]** - Customize game parameters
