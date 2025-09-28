@@ -67,7 +67,7 @@ Your AI agents compete in **real-time multiplayer matches** with:
 
 ### 📖 Essential References
 - **[[17. Quick Reference Guide|Quick Reference Guide]]** - Complete API reference with examples
-- **[[AgentFactory|AgentFactory]]** - Complete factory system guide for team management
+- **[[Agent Factory|Agent Factory]]** - Complete factory system guide for team management
 
 ### 🏭 Factory System
 - **Simplified AI Creation** - Use templates: Create → AIGame → AI Agent
