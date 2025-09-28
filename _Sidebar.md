@@ -1,3 +1,4 @@
+- [[00. Home|Home]]
 - [[01. Getting started|Getting started]]
 - [[02. Gameplay rules|Gameplay rules]]
 - [[03. Gameplay settings|Gameplay settings]]
