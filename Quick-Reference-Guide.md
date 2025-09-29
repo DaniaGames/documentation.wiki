@@ -132,6 +132,7 @@ if (!NavMeshAgent.pathPending && NavMeshAgent.remainingDistance < 0.5f)
 ### Throwing/Attacking
 ```csharp
 bool ThrowBallAt(PerceivedAgent target)     // Attack target
+bool ThrowBallInDirection(Vector3 direction) // Throw in direction at max range
 ```
 
 ### Ball Information
@@ -364,6 +365,10 @@ public class Detectable
 ```csharp
 public class MyAI : BaseAI
 {
+    // Advanced: Track enemy positions for suppression fire
+    private Vector3 lastKnownEnemyPosition = Vector3.zero;
+    private float lastSeenTime = 0f;
+
     protected override void ConfigureStats()
     {
         // Allocate exactly 20 points
@@ -382,6 +387,7 @@ public class MyAI : BaseAI
     {
         // Subscribe to events
         EnemyEnterVision += OnEnemySpotted;
+        EnemyExitVision += OnEnemyLost;
         BallDetected += OnIncomingBall;
     }
 
@@ -403,6 +409,14 @@ public class MyAI : BaseAI
             {
                 MoveTo(target.Position);
             }
+            return;
+        }
+
+        // Priority 1.5: Suppression fire at last known enemy positions
+        if (lastKnownEnemyPosition != Vector3.zero && Time.time - lastSeenTime < 3f)
+        {
+            Vector3 direction = (lastKnownEnemyPosition - transform.position).normalized;
+            ThrowBallInDirection(direction); // Area denial
             return;
         }
 
@@ -429,6 +443,16 @@ public class MyAI : BaseAI
     private void OnEnemySpotted()
     {
         RefreshOrAcquireTarget();
+    }
+
+    private void OnEnemyLost()
+    {
+        // Store last known position for suppression fire
+        if (TryGetTarget(out var target))
+        {
+            lastKnownEnemyPosition = target.Position;
+            lastSeenTime = Time.time;
+        }
     }
 
     private void OnIncomingBall(Ball ball)
