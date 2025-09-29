@@ -1,3 +1,5 @@
+# BaseAI
+
 This page documents the requested **fields, properties, events, and methods** from `BaseAI`. The page also contains examples of how to use the various fields and methods.
 
 ## Stats
@@ -13,7 +15,6 @@ An agent has a maximum of 20 statpoints to allocate. These points can be used on
 | `ProjectileRange`| Increases the distance that the agent can throw a ball | Longer throw/attack reach, 1 point = 10 meters | 1 |
 | `ReloadSpeed`    | Increases the agent's reload speed | The time between throws is reduced, 1 point = 0.1 sec reduction | 0 |
 | `DodgeCooldown`  | Reduce the agent's dodge cooldown | Lowers the cooldown by 1 second for each point, capped at 5 second (5 points) | 0 |
-
 
 # Fields 
 
@@ -1157,7 +1158,7 @@ protected override void ExecuteAI()
     if (HasTarget && TryGetTarget(out var target))
     {
         float distance = Vector3.Distance(transform.position, target.Position);
-        
+
         if (distance <= ProjectileRange)
         {
             if (ThrowBallAt(target))
@@ -1181,6 +1182,146 @@ protected override void ExecuteAI()
 - **Return Value**: `true` if projectile was launched, `false` if conditions weren't met
 
 **Failure Conditions**: Returns `false` when reloading, target out of range, target not visible, or dodging.
+
+## ThrowBallInDirection
+Throws a ball in the specified direction at maximum projectile range.
+
+```csharp
+public bool ThrowBallInDirection(Vector3 direction);
+```
+
+### Usage Example
+```csharp
+protected override void ExecuteAI()
+{
+    // Example 1: Suppression fire toward last known enemy position
+    if (lastKnownEnemyPosition != Vector3.zero)
+    {
+        Vector3 directionToLastSeen = (lastKnownEnemyPosition - transform.position).normalized;
+        if (ThrowBallInDirection(directionToLastSeen))
+        {
+            Debug.Log("Threw suppression fire toward last known enemy position!");
+        }
+    }
+
+    // Example 2: Area denial - throw in cardinal directions
+    Vector3[] suppressionDirections = { Vector3.forward, Vector3.right, Vector3.back, Vector3.left };
+    int randomDir = Random.Range(0, suppressionDirections.Length);
+    ThrowBallInDirection(transform.TransformDirection(suppressionDirections[randomDir]));
+
+    // Example 3: Throw toward suspected enemy movement
+    Vector3 enemyMovementDirection = CalculateEnemyMovementDirection();
+    ThrowBallInDirection(enemyMovementDirection);
+}
+
+Vector3 CalculateEnemyMovementDirection()
+{
+    // Custom logic to predict where enemies might be moving
+    var allies = GetVisibleAlliesSnapshot();
+    if (allies.Count > 0)
+    {
+        // Throw in direction opposite to where allies are looking
+        Vector3 averageAllyFacing = Vector3.zero;
+        foreach (var ally in allies)
+        {
+            Vector3 allyDirection = (ally.Position - transform.position).normalized;
+            averageAllyFacing += allyDirection;
+        }
+        return (averageAllyFacing / allies.Count).normalized;
+    }
+
+    return transform.forward; // Default direction
+}
+```
+
+### Advanced Usage Patterns
+
+#### Coordinated Suppression Fire
+```csharp
+void PerformSuppression()
+{
+    // Create a spread pattern for area denial
+    Vector3 baseDirection = transform.forward;
+    float[] angles = { -30f, 0f, 30f }; // Spread pattern
+
+    foreach (float angle in angles)
+    {
+        Vector3 spreadDirection = Quaternion.Euler(0f, angle, 0f) * baseDirection;
+        ThrowBallInDirection(spreadDirection);
+
+        // Small delay between throws for realistic suppression
+        yield return new WaitForSeconds(0.2f);
+    }
+}
+```
+
+#### Last Known Position Attacks
+```csharp
+Vector3 lastKnownEnemyPosition = Vector3.zero;
+float lastSeenTime = 0f;
+
+void OnEnemyExitVision()
+{
+    lastKnownEnemyPosition = /* store last seen position */;
+    lastSeenTime = Time.time;
+}
+
+protected override void ExecuteAI()
+{
+    // If we lost sight of enemy recently, throw toward their last position
+    if (Time.time - lastSeenTime < 3f && lastKnownEnemyPosition != Vector3.zero)
+    {
+        Vector3 directionToLastSeen = (lastKnownEnemyPosition - transform.position).normalized;
+        ThrowBallInDirection(directionToLastSeen);
+    }
+}
+```
+
+#### Predictive Throwing
+```csharp
+protected override void ExecuteAI()
+{
+    var enemies = GetVisibleEnemiesSnapshot();
+    if (enemies.Count > 0)
+    {
+        var closestEnemy = enemies[0];
+
+        // Predict where enemy will be based on their movement
+        Vector3 predictedPosition = PredictEnemyPosition(closestEnemy);
+        Vector3 directionToPrediction = (predictedPosition - transform.position).normalized;
+
+        ThrowBallInDirection(directionToPrediction);
+    }
+}
+
+Vector3 PredictEnemyPosition(PerceivedAgent enemy)
+{
+    // Simple prediction: assume enemy continues in current direction
+    Vector3 currentPosition = enemy.Position;
+    Vector3 estimatedVelocity = Vector3.zero; // Would need tracking for real velocity
+    float predictionTime = 1f; // Predict 1 second ahead
+
+    return currentPosition + estimatedVelocity * predictionTime;
+}
+```
+
+**Strategic Applications**: ThrowBallInDirection enables sophisticated tactical behaviors beyond direct targeting.
+
+**Key Use Cases:**
+- **Area Denial**: Control chokepoints and strategic locations
+- **Suppression Fire**: Keep enemies pinned while allies advance
+- **Predictive Combat**: Attack where enemies will be, not where they are
+- **Coordinated Attacks**: Team-based firing patterns
+- **Last Known Position**: Attack enemy's last seen location
+
+**Technical Details:**
+- **Direction Normalization**: Input direction is automatically normalized
+- **Range Application**: Uses full ProjectileRange for maximum effectiveness
+- **Automatic Facing**: Agent faces the throw direction before launching
+- **Arc Calculation**: Adds upward trajectory for directions with vertical component
+- **Safety Checks**: Validates direction and prevents zero-vector throws
+
+**Performance Tip**: Cache calculated directions rather than computing them every frame for better performance.
 
 ## CanDodge
 Returns whether a dodge can start (not dodging and off cooldown).
