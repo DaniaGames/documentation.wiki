@@ -7,7 +7,7 @@ The first thing you need to do is create an AI script. Luckily we have a templat
 1. Right-click in your asset folder
 2. Go to **Create → AIGame → AI Agent**
 
-This will create a script that inherits from the abstract class `BaseAI` and implements the necessary abstract methods. It also includes the `AIGame.Core` and `UnityEngine` namespaces. You will get a couple of errors in the console, but that's because you haven't set a namespace yet. To learn more about the BaseAI class, please see the [BaseAI documentation](https://github.com/DaniaGames/com.dania.aigame.core/wiki/BaseAI).
+This will create a script that inherits from the abstract class `BaseAI` and implements the necessary abstract methods. It also includes the `AIGame.Core` and `UnityEngine` namespaces. You will get a couple of errors in the console, but that's because you haven't set a namespace yet. To learn more about the BaseAI class, please see the [BaseAI documentation](https://github.com/DaniaGames/documentation/wiki/Quick-Reference-Guide).
 
 > **⚠️ Important:** Remember to use a **unique namespace** for your AI!
 
