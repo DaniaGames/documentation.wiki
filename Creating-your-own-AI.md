@@ -55,7 +55,7 @@ namespace Pacifist.AI
 ```
 ## Setting the Stats
 
-When you create an AI, you have to give it some stats. If you forget to set the stats, it will run with default values and be very weak. You can spend a maximum of **20 stat points** per agent. These are the stats that you can configure. To learn more about stats, see the [BaseAI documentation](https://github.com/DaniaGames/com.dania.aigame.core/wiki/BaseAI).
+When you create an AI, you have to give it some stats. If you forget to set the stats, it will run with default values and be very weak. You can spend a maximum of **20 stat points** per agent. These are the stats that you can configure. To learn more about stats, see the [BaseAI documentation](https://github.com/DaniaGames/documentation/wiki/BaseAI).
 
 ### Supported Stat Types
 | StatType         | Effect (from implementation)                                                                 | Notes |
