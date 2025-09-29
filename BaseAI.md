@@ -6,13 +6,14 @@ Each agent has 5 different stats, these stats decides the agents abilities in ga
 An agent has a maximum of 20 statpoints to allocate. These points can be used on the following stats
 
 ### Supported Stat Types
-| StatType         | Effect (from implementation)                                                                 | Notes |
-|------------------|-----------------------------------------------------------------------------------------------|-------|
-| `Speed`          | Increases the agent's movement speed | Movement cap enforced at 10 points. 1 point = 1 m/s|
-| `VisionRange`    | Increases the agent's range of vision | Makes the vision longer, 1 point = 10 meters|
-| `ProjectileRange`| Increases the distance that the agent can throw a ball | Longer throw/attack reach, 1 point = 10 meters |
-| `ReloadSpeed`    | Increases the agent's reload speed | The time between throws is reduced, 1 point = 0.1 sec reduction |
-| `DodgeCooldown`  | Reduce the agent's dodge cooldown | Lowers the cooldown by 1 second for each point, capped at 5 second (5 points) |
+| StatType         | Effect (from implementation)                                                                 | Notes | Default Value |
+|------------------|-----------------------------------------------------------------------------------------------|-------|---------------|
+| `Speed`          | Increases the agent's movement speed | Movement cap enforced at 10 points. 1 point = 1 m/s| 1 |
+| `VisionRange`    | Increases the agent's range of vision | Makes the vision longer, 1 point = 10 meters| 1 |
+| `ProjectileRange`| Increases the distance that the agent can throw a ball | Longer throw/attack reach, 1 point = 10 meters | 1 |
+| `ReloadSpeed`    | Increases the agent's reload speed | The time between throws is reduced, 1 point = 0.1 sec reduction | 0 |
+| `DodgeCooldown`  | Reduce the agent's dodge cooldown | Lowers the cooldown by 1 second for each point, capped at 5 second (5 points) | 0 |
+
 
 # Fields 
 
