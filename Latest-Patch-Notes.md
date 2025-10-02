@@ -1,65 +1,216 @@
-# 🛠️ AI Game - Patch Notes
+# 🛠️ AI Game - Patch Notes v1.3.0
 
-Welcome to the AI Game development changelog! This page tracks all the improvements, bug fixes, and new features added to the AI Game framework.
+*Released: February 20, 2025*
 
 ---
 
-## 📅 Latest Update - Version 1.0.25
+## 🆕 **New Features & Major Enhancements**
 
-*Released: September 29, 2024*
+### ⚔️ **Enhanced Combat System - Custom Launch Angles**
 
-## 🆕 **New Features & Enhancements**
-
-### 🎯 **Enhanced Combat System**
-
-#### **New Method: `ThrowBallInDirection()`**
-We've added a powerful new combat method that enables advanced tactical gameplay!
+#### **Updated: `ThrowBallInDirection()` with Angle Control**
+We've significantly enhanced the directional throwing system with customizable launch angles!
 
 ```csharp
 /// <summary>
-/// Throws a ball in the specified direction at maximum projectile range.
-/// Useful for area denial, suppression, or throwing toward suspected enemy positions.
+/// Throws a ball in the specified direction with custom launch angle.
 /// </summary>
-/// <param name="direction">Direction to throw (normalized automatically)</param>
+/// <param name="direction">Direction to throw (Y component ignored)</param>
+/// <param name="launchAngleDegrees">Launch angle in degrees (default 45°, range 1-89°)</param>
 /// <returns>True if throw initiated successfully</returns>
-public bool ThrowBallInDirection(Vector3 direction)
+public bool ThrowBallInDirection(Vector3 direction, float launchAngleDegrees = 45f)
 ```
 
-**🔥 Tactical Applications:**
-- **Area Denial**: Control strategic chokepoints
-- **Suppression Fire**: Pin enemies while allies advance
-- **Predictive Combat**: Attack where enemies will be, not where they are
-- **Last Known Position**: Target enemy's last seen location
-- **Coordinated Attacks**: Execute team-based firing patterns
+**🎯 Key Features:**
+- **Customizable Arc**: Control trajectory with angles from 1° to 89°
+- **Tactical Flexibility**: Choose between low-angle direct fire or high-arc lobbed shots
+- **Auto-Facing**: Agent automatically faces the throw direction
+- **Horizontal Targeting**: Y component automatically ignored for consistent throws
 
-**📖 Documentation**: Full usage examples and advanced patterns available in the [BaseAI Wiki](https://github.com/DaniaGames/documentation/wiki/BaseAI)
+**📐 Angle Impact:**
+- **Low Angles (15-30°)**: Fast, direct shots for precision attacks
+- **Medium Angles (35-50°)**: Balanced arc for general combat
+- **High Angles (55-75°)**: Lobbed shots over obstacles or for area denial
+
+**💡 Tactical Applications:**
+```csharp
+// Direct fire at low angle
+ThrowBallInDirection(enemyDirection, 20f);
+
+// Arc shot over cover
+ThrowBallInDirection(enemyDirection, 60f);
+
+// Suppress area with medium arc
+ThrowBallInDirection(chokePointDirection, 45f);
+```
 
 ---
 
-## ⚖️ **Balance Changes**
+### 🔔 **New Event: `VisibleEnemyDeath`**
 
-### 📊 **Default Stats Overhaul**
+AI agents can now react when they witness an enemy's elimination!
 
-We've significantly improved the default capabilities of AI agents to create more engaging gameplay from the start:
+```csharp
+/// <summary>
+/// Raised when a visible enemy dies.
+/// </summary>
+protected event Action VisibleEnemyDeath;
+```
 
-| Stat Type | Previous Default | New Default | Change | Impact |
-|-----------|------------------|-------------|---------|---------|
-| **Vision Range** | 1 meter | **10 meters** | +900% 🔺 | Agents can now see threats and objectives at reasonable distances |
-| **Projectile Range** | 1 meter | **10 meters** | +900% 🔺 | Combat is now viable at tactical ranges |
+**🎮 Usage Example:**
+```csharp
+protected override void StartAI()
+{
+    VisibleEnemyDeath += OnEnemyEliminated;
+}
 
-**🎯 Why These Changes:**
-- **Better Gameplay Experience**: Agents are no longer blind and defenseless by default
-- **Competitive Balance**: All AIs start with viable combat and perception abilities
+private void OnEnemyEliminated()
+{
+    Debug.Log("Enemy down!");
+    // React to enemy death
+}
+```
 
+**🔥 Tactical Applications:**
+- **Psychological Warfare**: Taunt after successful eliminations
+- **Morale Boost**: Become more aggressive after witnessing victories
+- **Team Coordination**: Signal teammates when threats are eliminated
+- **Strategic Repositioning**: React to changing battlefield conditions
 
-**📚 Documentation Update**: Complete default stats information has been added to the [BaseAI Wiki page](https://github.com/DaniaGames/documentation/wiki/BaseAI)
+**Pairs With:** Existing `VisibleFriendlyDeath` event for comprehensive team awareness
+
+---
+
+### 🚫 **NavMesh Security Overhaul**
+
+The NavMeshAgent is now fully encapsulated to prevent exploitation and improve code safety!
+
+#### **🔒 What Changed:**
+- **NavMeshAgent** is now **private** (previously public/internal)
+- All access through **secure helper methods**
+- Students can no longer directly manipulate movement internals
+
+#### **✅ New Helper Methods:**
+
+```csharp
+// Navigation State Checks
+bool IsNavMeshAgentEnabled()        // Check if NavMeshAgent is enabled
+bool IsOnNavMesh()                  // Check if on NavMesh surface
+bool IsStopped()                    // Check if movement is stopped
+
+// Path Information
+float GetRemainingDistance()        // Distance to destination (meters)
+bool IsPathPending()                // Is path being calculated?
+bool HasPath()                      // Does agent have valid path?
+
+// Movement Control
+void SetStopped(bool stopped)       // Set stopped state
+```
+
+#### **📝 Migration Example:**
+
+**Old (Insecure):**
+```csharp
+// ❌ Direct access - could be exploited
+if (!NavMeshAgent.pathPending && NavMeshAgent.remainingDistance < 0.5f)
+{
+    // Arrived at destination
+}
+
+NavMeshAgent.isStopped = true;  // Direct manipulation
+```
+
+**New (Secure):**
+```csharp
+// ✅ Safe helper methods
+if (!IsPathPending() && GetRemainingDistance() < 0.5f)
+{
+    // Arrived at destination
+}
+
+SetStopped(true);  // Controlled access
+```
+
+**🎯 Benefits:**
+- **Security**: Prevents unauthorized movement manipulation
+- **Safety**: No direct access to Unity's NavMeshAgent internals
+- **Clarity**: Clean, self-documenting API
+- **Future-Proof**: Easy to extend functionality without breaking changes
+
+---
+
+### 🎭 **NEW: Emote System**
+
+Express yourself on the battlefield! Agents can now perform animated emotes for taunting, celebrating, or adding personality to your AI.
+
+#### **Available Emotes:**
+
+```csharp
+public enum Emote { Taunt, Spin, ChickenDance, Spank }
+```
+
+#### **Performing Emotes:**
+
+```csharp
+/// <summary>
+/// Triggers an emote animation that overrides all other actions.
+/// </summary>
+protected void PerformEmote(Emote emote)
+```
+
+**Example:**
+```csharp
+// Taunt after eliminating an enemy
+VisibleEnemyDeath += () => PerformEmote(Emote.Taunt);
+
+// Celebrate capturing the flag
+if (MyFlagCarrier.HasFlag)
+{
+    PerformEmote(Emote.ChickenDance);
+}
+```
+
+#### **Emote Complete Event:**
+
+```csharp
+/// <summary>
+/// Raised when an emote animation completes.
+/// </summary>
+protected event Action EmoteComplete;
+```
+
+**Example:**
+```csharp
+protected override void StartAI()
+{
+    EmoteComplete += () => Debug.Log("Emote finished!");
+}
+```
+
+#### **State Check:**
+
+```csharp
+bool IsEmoting  // True if currently performing an emote
+```
+
+#### **⚠️ Important:**
+- You **cannot move, dodge, or attack** while emoting
+- Emotes make you **completely vulnerable**
+- Emotes properly cancel on death and respawn
 
 ---
 
 ## 📚 **Documentation Updates**
 
-### **Expanded Wiki Content**
-- ✅ **BaseAI Reference**: Complete API documentation with usage examples
-- ✅ **Combat Patterns**: Advanced tactical examples for `ThrowBallInDirection()`
-- ✅ **Quick Reference**: Updated with new method signatures
+### Updated Files:
+- ✅ **BaseAI.md**
+  - Added `VisibleEnemyDeath` event documentation
+  - Updated NavMesh Helper Methods section
+  - Replaced all NavMeshAgent examples with new API
+  - Added complete event setup examples
 
+- ✅ **Complete-Quick-Reference.md**
+  - Added NavMesh Helper Methods quick reference
+  - Updated all code examples to use new methods
+  - Added `VisibleEnemyDeath` to Combat Events section
+  - Updated Common Gotchas with new syntax
