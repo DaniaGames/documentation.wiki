@@ -10,11 +10,11 @@ An agent has a maximum of 20 statpoints to allocate. These points can be used on
 ### Supported Stat Types
 | StatType         | Effect (from implementation)                                                                 | Notes | Default Value |
 |------------------|-----------------------------------------------------------------------------------------------|-------|---------------|
-| `Speed`          | Increases the agent's movement speed | Movement cap enforced at 10 points. 1 point = 1 m/s| 1 m/s |
-| `VisionRange`    | Increases the agent's range of vision | Makes the vision longer, 1 point = 10 meters| 10 meters |
-| `ProjectileRange`| Increases the distance that the agent can throw a ball | Longer throw/attack reach, 1 point = 10 meters | 10 meters |
-| `ReloadSpeed`    | Increases the agent's reload speed | The time between throws is reduced, 1 point = 0.1 sec reduction | 5 seconds |
-| `DodgeCooldown`  | Reduce the agent's dodge cooldown | Lowers the cooldown by 1 second for each point, capped at 5 second (5 points) | 10 seconds|
+| `Speed`          | Increases the agent's movement speed | Movement cap enforced at 10 points. 1 point = 1 m/s| 1 |
+| `VisionRange`    | Increases the agent's range of vision | Makes the vision longer, 1 point = 10 meters| 1 |
+| `ProjectileRange`| Increases the distance that the agent can throw a ball | Longer throw/attack reach, 1 point = 10 meters | 1 |
+| `ReloadSpeed`    | Increases the agent's reload speed | The time between throws is reduced, 1 point = 0.1 sec reduction | 1 |
+| `DodgeCooldown`  | Reduce the agent's dodge cooldown | Lowers the cooldown by 1 second for each point, capped at 5 second (5 points) | 1 |
 
 # Fields 
 
@@ -1184,17 +1184,34 @@ protected override void ExecuteAI()
 **Failure Conditions**: Returns `false` when reloading, target out of range, target not visible, or dodging.
 
 ## ThrowBallInDirection
-Throws a ball in the specified direction at maximum projectile range.
+Throws a ball in the specified direction with a customizable launch angle.
 
 ```csharp
-public bool ThrowBallInDirection(Vector3 direction);
+public bool ThrowBallInDirection(Vector3 direction, float launchAngleDegrees = 45f);
 ```
+
+### Parameters
+- **direction**: Direction to throw (Y component ignored, automatically normalized)
+- **launchAngleDegrees**: Launch angle in degrees (default 45°, clamped between 1° and 89°)
+  - Lower angles (0-20°) = flatter trajectory, more horizontal range
+  - Medium angles (20-45°) = balanced arc
+  - Higher angles (45°+) = high arc, useful for cover fire
+
+### Power Scaling by Angle
+The throw power is automatically scaled based on the launch angle to maintain balance:
+- **0° (horizontal)**: 50% of ProjectileRange stat
+- **10°**: ~44% of ProjectileRange stat
+- **22.5°**: ~37.5% of ProjectileRange stat
+- **45° (default)**: 25% of ProjectileRange stat
+- **60°+**: 25% of ProjectileRange stat
+
+Lower angles get more power because they don't benefit from gravity's arc, while higher angles are more efficient due to the ballistic trajectory.
 
 ### Usage Example
 ```csharp
 protected override void ExecuteAI()
 {
-    // Example 1: Suppression fire toward last known enemy position
+    // Example 1: Suppression fire toward last known enemy position (default 45° arc)
     if (lastKnownEnemyPosition != Vector3.zero)
     {
         Vector3 directionToLastSeen = (lastKnownEnemyPosition - transform.position).normalized;
@@ -1204,14 +1221,18 @@ protected override void ExecuteAI()
         }
     }
 
-    // Example 2: Area denial - throw in cardinal directions
+    // Example 2: Low angle throw for maximum horizontal range
+    Vector3 directionToEnemy = (enemyPosition - transform.position).normalized;
+    ThrowBallInDirection(directionToEnemy, 10f); // Low angle = more horizontal range
+
+    // Example 3: High arc for cover fire over obstacles
+    Vector3 directionToObjective = (objectivePosition - transform.position).normalized;
+    ThrowBallInDirection(directionToObjective, 60f); // High arc over obstacles
+
+    // Example 4: Area denial - throw in cardinal directions
     Vector3[] suppressionDirections = { Vector3.forward, Vector3.right, Vector3.back, Vector3.left };
     int randomDir = Random.Range(0, suppressionDirections.Length);
-    ThrowBallInDirection(transform.TransformDirection(suppressionDirections[randomDir]));
-
-    // Example 3: Throw toward suspected enemy movement
-    Vector3 enemyMovementDirection = CalculateEnemyMovementDirection();
-    ThrowBallInDirection(enemyMovementDirection);
+    ThrowBallInDirection(transform.TransformDirection(suppressionDirections[randomDir]), 30f);
 }
 
 Vector3 CalculateEnemyMovementDirection()
@@ -1315,13 +1336,83 @@ Vector3 PredictEnemyPosition(PerceivedAgent enemy)
 - **Last Known Position**: Attack enemy's last seen location
 
 **Technical Details:**
-- **Direction Normalization**: Input direction is automatically normalized
-- **Range Application**: Uses full ProjectileRange for maximum effectiveness
+- **Direction Normalization**: Input direction is automatically normalized (Y component ignored)
+- **Angle Clamping**: Launch angle is clamped between 1° and 89° for safety
+- **Angle-Based Power Scaling**: Power scales from 50% (at 0°) to 25% (at 45°+) of ProjectileRange
+  - Formula: `Lerp(0.5f, 0.25f, angle / 45f)`
+  - Lower angles get more power since they lack gravitational arc assistance
 - **Automatic Facing**: Agent faces the throw direction before launching
-- **Arc Calculation**: Adds upward trajectory for directions with vertical component
+- **Windup System**: Uses proper animation windup and throw routines
 - **Safety Checks**: Validates direction and prevents zero-vector throws
 
+**Balancing Notes:**
+- Less accurate than `ThrowBallAt()` (which uses precise ballistic calculations)
+- Designed for area denial and suppression fire, not precision targeting
+- Power scaling ensures fairness across different angle choices
+
 **Performance Tip**: Cache calculated directions rather than computing them every frame for better performance.
+
+## PerformEmote
+Triggers an emote animation that overrides all other actions.
+
+```csharp
+protected void PerformEmote(Emote emote);
+```
+
+### Emote Types
+```csharp
+public enum Emote
+{
+    Taunt,          // Taunting animation
+    Spin,           // Spinning animation
+    ChickenDance,   // Chicken dance animation
+    Spank           // Spanking animation
+}
+```
+
+### Usage Example
+```csharp
+protected override void ExecuteAI()
+{
+    // Example 1: Taunt after getting a kill
+    if (justKilledEnemy)
+    {
+        PerformEmote(Emote.Taunt);
+        justKilledEnemy = false;
+    }
+
+    // Example 2: Victory dance when winning
+    if (IsWinning())
+    {
+        PerformEmote(Emote.ChickenDance);
+    }
+
+    // Example 3: Celebrate after capturing flag
+    if (MyFlagCarrier.HasFlag && IsAtOwnBase())
+    {
+        PerformEmote(Emote.Spin);
+    }
+}
+
+// Subscribe to emote completion event
+protected override void StartAI()
+{
+    EmoteComplete += OnEmoteFinished;
+}
+
+private void OnEmoteFinished()
+{
+    Debug.Log("Emote animation completed, resuming normal behavior");
+}
+```
+
+### Important Notes
+- **Blocks Actions**: While emoting, `IsEmoting` is `true` and `CanPerformAction()` returns `false`
+- **Vulnerable**: Cannot move, dodge, or throw while emoting
+- **Event Callback**: Subscribe to `EmoteComplete` event to know when animation finishes
+- **Only When Alive**: `PerformEmote()` does nothing if `IsAlive` is `false`
+
+**Strategic Considerations**: Emotes are purely cosmetic but make you vulnerable. Use wisely!
 
 ## CanDodge
 Returns whether a dodge can start (not dodging and off cooldown).
