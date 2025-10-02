@@ -18,4 +18,6 @@
 - [[17. Spectating and testing|Spectating and testing]]
 - [[18. Quick Reference Guide|Quick Reference Guide]]
 - [[19. Latest Patch Notes|Latest Patch Notes]]
+- [[20. Tournament Honor Code and rules|Tournament Honor Code and rules]]
+
 
