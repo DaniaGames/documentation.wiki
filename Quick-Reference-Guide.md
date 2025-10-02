@@ -32,6 +32,7 @@ bool HasTarget                          // Do you have an enemy targeted?
 bool IsDodging                          // Are you currently dodging?
 bool IsReloading                        // Are you reloading?
 bool IsThrowing                         // Are you throwing?
+bool IsEmoting                          // Are you emoting?
 
 // Your identity
 string MyName { get; set; }             // Your AI's name
@@ -115,6 +116,31 @@ FaceTarget(Vector3 worldPosition)   // Turn to face position
 StartDodge(Vector3 direction)       // Dodge in direction
 bool CanDodge()                     // Check if dodge available
 ```
+
+### Emote System
+```csharp
+protected void PerformEmote(Emote emote)    // Trigger emote animation
+protected event Action EmoteComplete        // Event when emote finishes
+```
+
+**Emote Types:**
+```csharp
+public enum Emote { Taunt, Spin, ChickenDance, Spank }
+```
+
+**Example:**
+```csharp
+// Taunt after kill
+if (justKilledEnemy) PerformEmote(Emote.Taunt);
+
+// Subscribe to completion
+protected override void StartAI()
+{
+    EmoteComplete += () => Debug.Log("Emote done!");
+}
+```
+
+⚠️ **Warning**: Emoting makes you vulnerable - you cannot move, dodge, or attack while emoting!
 
 ### Check Movement Status
 ```csharp
@@ -243,6 +269,7 @@ PowerUpExitVision += OnPowerUpLost;         // Power-up lost
 BallDetected += OnIncomingBall;             // Ball heading towards you
 VisibleFriendlyDeath += OnAllyDied;         // Ally was killed
 DodgeComplete += OnDodgeFinished;           // Dodge maneuver finished
+EmoteComplete += OnEmoteFinished;           // Emote animation completed
 ```
 
 ### Flag Events (CTF Mode)
@@ -638,6 +665,12 @@ if (frameAge > 30) // Data older than ~0.5 seconds
 ### Combat
 - Check `!IsReloading && !IsThrowing` before attacking
 - Verify target is in range: `Vector3.Distance(transform.position, target.Position) <= ProjectileRange`
+- Use `CanPerformAction()` to check if you can act (not dodging/emoting/dead)
+
+### Emoting
+- Emoting makes you vulnerable - you can't move, dodge, or attack
+- Check `!IsEmoting` before performing critical actions
+- Subscribe to `EmoteComplete` event to know when animation finishes
 
 ### Perception
 - Cache snapshots: `var enemies = GetVisibleEnemiesSnapshot();` - don't call multiple times per frame
