@@ -1,6 +1,6 @@
-# 🛠️ AI Game - Patch Notes v1.3.0
+# 🛠️ AI Game - Patch Notes v1.0.27
 
-*Released: February 20, 2025*
+*Released: October 02, 2025*
 
 ---
 
