@@ -279,29 +279,70 @@ protected override void ExecuteAI()
 }
 ```
 
-## NavMeshAgent
+## NavMesh Helper Methods
+
+The NavMeshAgent is now encapsulated and accessed through safe helper methods:
+
+### IsNavMeshAgentEnabled()
 ```csharp
-public NavMeshAgent NavMeshAgent { get; }
+public bool IsNavMeshAgentEnabled()
 ```
-The NavMeshAgent used for navigation.
+Returns whether the NavMeshAgent is currently enabled.
+
+### IsOnNavMesh()
+```csharp
+public bool IsOnNavMesh()
+```
+Returns whether the agent is currently on a NavMesh.
+
+### GetRemainingDistance()
+```csharp
+public float GetRemainingDistance()
+```
+Returns the remaining distance to the current destination in meters.
+
+### IsPathPending()
+```csharp
+public bool IsPathPending()
+```
+Returns whether a path is currently being calculated.
+
+### HasPath()
+```csharp
+public bool HasPath()
+```
+Returns whether the agent currently has a valid path.
+
+### IsStopped()
+```csharp
+public bool IsStopped()
+```
+Returns whether the NavMeshAgent movement is currently stopped.
+
+### SetStopped(bool)
+```csharp
+public void SetStopped(bool stopped)
+```
+Sets whether the NavMeshAgent movement should be stopped.
 
 ### Usage Example
 ```csharp
 protected override void ExecuteAI()
 {
+    // Check if agent is ready
+    if (!IsAlive || !IsNavMeshAgentEnabled() || !IsOnNavMesh())
+        return;
+
     // Check if we've reached our destination
-    if (!NavMeshAgent.pathPending && NavMeshAgent.remainingDistance < 0.5f)
+    if (!IsPathPending() && GetRemainingDistance() < 0.5f)
     {
         Debug.Log("Reached destination!");
-        
+
         // Set a new random destination
         Vector3 randomPoint = transform.position + Random.insideUnitSphere * 10f;
         randomPoint.y = transform.position.y;
         MoveTo(randomPoint);
     }
-    
-    // Check movement speed
-    Debug.Log($"Current movement speed: {NavMeshAgent.velocity.magnitude}");
 }
 ```
 
@@ -1018,8 +1059,8 @@ protected override void ExecuteAI()
 - **Validation**: Automatically handles invalid destinations (unreachable areas)
 
 **Best Practices:**
-- Check `NavMeshAgent.pathPending` before issuing new movement commands
-- Use `NavMeshAgent.remainingDistance` to detect arrival at destination
+- Check `IsPathPending()` before issuing new movement commands
+- Use `GetRemainingDistance()` to detect arrival at destination
 - Combine with targeting for pursuit and positioning behaviors
 
 ## StrafeTo
@@ -2167,7 +2208,7 @@ public class ComprehensiveAI : BaseAI
 
     void Patrol()
     {
-        if (!NavMeshAgent.pathPending && NavMeshAgent.remainingDistance < 0.5f)
+        if (!IsPathPending() && GetRemainingDistance() < 0.5f)
         {
             // Pick new random destination
             Vector3 randomPoint = transform.position + UnityEngine.Random.insideUnitSphere * 15f;
@@ -2292,7 +2333,7 @@ void CheckIfStuck()
 {
     float distanceMoved = Vector3.Distance(transform.position, lastPosition);
 
-    if (distanceMoved < 0.1f && NavMeshAgent.hasPath)
+    if (distanceMoved < 0.1f && HasPath())
     {
         stuckTimer += Time.deltaTime;
 
@@ -2409,8 +2450,8 @@ void ValidateAIState()
     if (MyDetectable == null)
         Debug.LogError($"{MyName}: Missing Detectable component!");
 
-    if (NavMeshAgent == null)
-        Debug.LogError($"{MyName}: Missing NavMeshAgent component!");
+    if (!IsNavMeshAgentEnabled())
+        Debug.LogError($"{MyName}: NavMeshAgent is not enabled!");
 
     // Validate stat allocation
     float totalStats = VisionRange + ProjectileRange; // Add all stats
