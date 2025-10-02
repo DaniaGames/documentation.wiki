@@ -282,6 +282,7 @@ PowerUpExitVision += OnPowerUpLost;         // Power-up lost
 ```csharp
 BallDetected += OnIncomingBall;             // Ball heading towards you
 VisibleFriendlyDeath += OnAllyDied;         // Ally was killed
+VisibleEnemyDeath += OnEnemyDied;           // Enemy was killed
 DodgeComplete += OnDodgeFinished;           // Dodge maneuver finished
 EmoteComplete += OnEmoteFinished;           // Emote animation completed
 ```
