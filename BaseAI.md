@@ -451,6 +451,27 @@ void OnAllyDied()
 }
 ```
 
+## VisibleEnemyDeath
+```csharp
+protected event Action VisibleEnemyDeath;
+```
+Raised when a visible enemy dies.
+
+### Usage Example
+```csharp
+protected override void StartAI()
+{
+    VisibleEnemyDeath += OnEnemyDied;
+}
+
+void OnEnemyDied()
+{
+    Debug.Log("I just eliminated an enemy!");
+    // Could taunt, become more aggressive, or reposition
+    PerformEmote(Emote.Taunt);
+}
+```
+
 ## PowerUpEnterVision
 ```csharp
 protected event Action PowerUpEnterVision;
@@ -927,9 +948,10 @@ protected override void StartAI()
     Respawned += OnAgentRespawned;
     DodgeComplete += OnDodgeFinished;
 
-    // Friendly events
+    // Team events
     FriendlyEnterVision += OnAllySpotted;
     VisibleFriendlyDeath += OnAllyDied;
+    VisibleEnemyDeath += OnEnemyDied;
 
     // Initialize custom variables
     InitializeCustomState();
