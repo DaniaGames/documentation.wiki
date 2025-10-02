@@ -38,7 +38,6 @@ bool IsEmoting                          // Are you emoting?
 string MyName { get; set; }             // Your AI's name
 Detectable MyDetectable                 // Your team info
 FlagCarrier MyFlagCarrier               // Your flag carrying component
-NavMeshAgent NavMeshAgent               // Your movement component
 
 // Static access
 static IReadOnlyList<BaseAI> All        // All AI agents in game
@@ -142,13 +141,28 @@ protected override void StartAI()
 
 ⚠️ **Warning**: Emoting makes you vulnerable - you cannot move, dodge, or attack while emoting!
 
+### NavMesh Helper Methods
+```csharp
+bool IsNavMeshAgentEnabled()        // Check if NavMeshAgent is enabled
+bool IsOnNavMesh()                  // Check if on NavMesh
+float GetRemainingDistance()        // Distance to destination (meters)
+bool IsPathPending()                // Is path being calculated?
+bool HasPath()                      // Does agent have valid path?
+bool IsStopped()                    // Is movement stopped?
+void SetStopped(bool stopped)       // Set stopped state
+```
+
 ### Check Movement Status
 ```csharp
 // Check if you've reached destination
-if (!NavMeshAgent.pathPending && NavMeshAgent.remainingDistance < 0.5f)
+if (!IsPathPending() && GetRemainingDistance() < 0.5f)
 {
     // Arrived at destination
 }
+
+// Check if agent is ready to move
+if (!IsAlive || !IsNavMeshAgentEnabled() || !IsOnNavMesh())
+    return;
 ```
 
 ---
@@ -658,7 +672,7 @@ if (frameAge > 30) // Data older than ~0.5 seconds
 ## ⚠️ Common Gotchas
 
 ### Movement
-- Always check `!NavMeshAgent.pathPending && NavMeshAgent.remainingDistance < 0.5f` to detect arrival
+- Always check `!IsPathPending() && GetRemainingDistance() < 0.5f` to detect arrival
 - Use `StopMoving()` before precise aiming
 - `StrafeTo()` maintains facing direction while moving
 
