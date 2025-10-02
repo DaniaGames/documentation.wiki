@@ -131,9 +131,50 @@ if (!NavMeshAgent.pathPending && NavMeshAgent.remainingDistance < 0.5f)
 
 ### Throwing/Attacking
 ```csharp
-bool ThrowBallAt(PerceivedAgent target)     // Attack target
-bool ThrowBallInDirection(Vector3 direction) // Throw in direction at max range
+bool ThrowBallAt(PerceivedAgent target)                          // Attack target with ballistic physics
+bool ThrowBallInDirection(Vector3 direction, float angle = 45f)  // Throw in direction with custom angle
 ```
+
+### ThrowBallInDirection - Angle & Power Reference
+
+**Power Scaling Formula:** `Power = Lerp(50%, 25%, angle / 45°)`
+
+| Angle | Power % | Arc Type | Best Use Case |
+|-------|---------|----------|---------------|
+| 0°    | 50%     | Flat     | Maximum horizontal range, direct line shots |
+| 5°    | ~47%    | Very Low | Long distance, minimal arc |
+| 10°   | ~44%    | Low      | Good range with slight arc |
+| 15°   | ~42%    | Low-Med  | Balanced range and trajectory |
+| 20°   | ~39%    | Medium   | Noticeable arc, good for slight cover |
+| 22.5° | ~37.5%  | Medium   | Balanced trajectory |
+| 30°   | ~33%    | Med-High | Area denial with arc |
+| 35°   | ~31%    | High     | Cover fire, arc over obstacles |
+| 40°   | ~28%    | High     | High arc suppression |
+| 45°   | **25%** | **Optimal** | **Default - Best ballistic arc** |
+| 60°   | 25%     | Very High| Lobbing over tall obstacles |
+| 75°   | 25%     | Extreme  | Nearly vertical, close range only |
+| 89°   | 25%     | Max      | Straight up (limited use) |
+
+**Visual Arc Guide:**
+```
+0°:  ————————————→              (50% power - furthest horizontal)
+10°: ———————⤴————→              (44% power)
+30°:  ————⤴———⤵——→              (33% power)
+45°:   ——⤴——⤵———→               (25% power - optimal arc)
+60°:    ⤴—⤵———→                 (25% power - high arc)
+```
+
+**Strategic Tips:**
+- **Low angles (0-15°)**: Use for maximum range when you have clear line of sight
+- **Medium angles (15-35°)**: Best for general combat and light cover situations
+- **High angles (35-60°)**: Use to arc over obstacles or suppress enemies behind cover
+- **Very high angles (60°+)**: Limited use, mostly for unusual tactical situations
+
+**Comparison to ThrowBallAt():**
+- `ThrowBallAt()` uses precise ballistic physics (100% effective for range)
+- `ThrowBallInDirection()` is nerfed (25-50% effective) for balance
+- Use `ThrowBallAt()` for precision targeting
+- Use `ThrowBallInDirection()` for area denial and suppression
 
 ### Ball Information
 ```csharp
@@ -416,7 +457,7 @@ public class MyAI : BaseAI
         if (lastKnownEnemyPosition != Vector3.zero && Time.time - lastSeenTime < 3f)
         {
             Vector3 direction = (lastKnownEnemyPosition - transform.position).normalized;
-            ThrowBallInDirection(direction); // Area denial
+            ThrowBallInDirection(direction, 30f); // Area denial with 30° arc
             return;
         }
 
