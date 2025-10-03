@@ -46,7 +46,7 @@ Compete fairly, learn genuinely, and grow your programming skills through honest
 
 **Any violation = Immediate tournament disqualification.**
 
-Your AI will be removed from competition and you forfeit all matches. Additional academic integrity consequences may apply.
+Your AI will be removed from competition and you forfeit all matches.
 
 ## When You're Not Sure
 
