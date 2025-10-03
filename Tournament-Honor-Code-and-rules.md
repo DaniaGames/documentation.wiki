@@ -30,6 +30,7 @@ Compete fairly, learn genuinely, and grow your programming skills through honest
 - Use `GameObject.Find()`, `FindObjectOfType()`, or `GetComponent()` on objects you don't own
 - Access `visibleEnemies`, `visibleAllies`, or other internal collections directly
 - Modify scene objects, NavMesh, or game environment
+- Override Unity lifecycle methods: `Update()`, `FixedUpdate()`, `LateUpdate()`, `Start()`, `Awake()`, `OnEnable()`, `OnDisable()`, `OnTriggerEnter()`, `OnTriggerExit()`, `OnCollisionEnter()`
 
 ### Code Cheating
 - Copy complete AI implementations from other students
@@ -46,7 +47,7 @@ Compete fairly, learn genuinely, and grow your programming skills through honest
 
 **Any violation = Immediate tournament disqualification.**
 
-Your AI will be removed from competition and you forfeit all matches.
+Your AI will be removed from competition and you forfeit all matches. Additional academic integrity consequences may apply.
 
 ## When You're Not Sure
 
