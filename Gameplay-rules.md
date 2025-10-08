@@ -87,7 +87,7 @@ This works even during **overtime**—meaning a team can win in overtime by capt
 - No flag at your base? → No capture.
 - Upon capture:
   - +10% resources awarded instantly.
-  - The captured flag respawns at a **random friendly zone**.
+ - The captured flag returns to its own team and respawns at one of **its team's random zones** (e.g., Red flag respawns at a random Red zone, Blue flag at a random Blue zone).
 
 <img src="https://github.com/user-attachments/assets/37a08f6b-63ea-4ed3-bdff-465bc2c3d513" width="500" alt="Overtime" />
 
