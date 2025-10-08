@@ -56,6 +56,7 @@ public float ProjectileRange { get; }
 ```
 Maximum horizontal distance the AI will attempt to throw projectiles.
 
+
 ### Usage Example
 ```csharp
 protected override void ExecuteAI()
@@ -81,6 +82,31 @@ protected override void ExecuteAI()
 - **Combat Flow**: Use this to determine when to advance (enemy out of range) or retreat (enemy too close)
 
 **Important**: Projectiles drop over distance - shorter ranges have higher accuracy.
+
+### Range Calculation Formula
+
+When throwing in a direction with `ThrowBallInDirection`, the actual horizontal range is calculated as:
+
+**Range = (v² × sin(2θ)) / g**
+
+Where:
+- **v** = `ProjectileRange × angleFactor`
+- **angleFactor** = `Lerp(0.5, 0.25, angle / 45°)`
+  - 50% power at 0°
+  - 25% power at 45°+
+  - Linear interpolation between
+- **θ** = launch angle in radians
+- **g** = gravity (9.81 m/s²)
+
+**Expanded Formula:**
+
+**Range = (ProjectileRange × angleFactor)² × sin(2θ) / 9.81**
+
+**Key Points:**
+- Lower angles use more power (up to 50%) but have flatter trajectories
+- Higher angles use less power (down to 25%) but benefit from arc
+- The `sin(2θ)` term means 45° is the mathematically optimal angle for maximum range *if power were constant*
+- However, since power decreases with angle, actual maximum range occurs at lower angles
 
 ## IsDodging
 ```csharp
