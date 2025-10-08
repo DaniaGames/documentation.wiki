@@ -169,7 +169,7 @@ private void OnFlagCaptured(Team flagTeam)
 {
     Debug.Log($"Flag captured by team: {flagTeam}");
     
-    if (flagTeam != MyDetectable.TeamID)
+    if (flagTeam == MyDetectable.TeamID)
     {
         Debug.Log("Enemy scored!");
     }
