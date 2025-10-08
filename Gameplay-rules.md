@@ -170,6 +170,35 @@ If no team has won by the time limit, the winner is determined by this **priorit
 - The match becomes purely about combat and survival.
 ---
 
+## Emotes 🎭
+
+Want to celebrate a victory, taunt your enemies, or just have some fun? Agents can perform **emotes** during the match!
+
+### Available Emotes
+- **🤡 Taunt** – Show your enemies who's boss
+- **🌀 Spin** – Victory spin after a successful play
+- **🐔 Chicken Dance** – The ultimate celebration
+- **👋 Spank** – For maximum disrespect
+
+### How Emotes Work
+- Emotes are **purely cosmetic** and provide no gameplay advantage
+- While emoting, your agent **cannot move, dodge, or throw**
+- You are **completely vulnerable** during the animation
+- Emotes can be interrupted by getting knocked out
+
+### Strategic Considerations
+- **Risk vs Reward**: Emoting leaves you defenseless—use wisely!
+- **Psychological Warfare**: A well-timed taunt can tilt your opponents
+- **Victory Celebrations**: Safe to emote after securing the win
+- **Respawn Taunts**: Emote at enemy spawn points (if you dare)
+
+**Pro Tip**: Only emote when you're certain you're safe, or when the disrespect is worth the risk! 😎
+
+<img src="https://github.com/user-attachments/assets/83ea2f4f-a612-4bc4-b003-3a2bfd575675" width="500" alt="Overtime" />
+
+
+---
+
 ## Quick Facts 📜
 
 - **Win Condition:** Reach **100% resources** first, OR win via sudden death.
