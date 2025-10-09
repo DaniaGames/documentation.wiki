@@ -498,6 +498,44 @@ void OnEnemyDied()
 }
 ```
 
+## EnemyKnockedOut
+```csharp
+protected event Action<BaseAI> EnemyKnockedOut;
+```
+Raised when this agent successfully knocks out an enemy with their projectile. Only fires for the agent whose ball caused the knockout, providing precise attribution for eliminations.
+
+### Usage Example
+```csharp
+protected override void StartAI()
+{
+    EnemyKnockedOut += OnEnemyKnockedOut;
+}
+
+void OnEnemyKnockedOut(BaseAI victim)
+{
+    Debug.Log($"{MyName} knocked out {victim.MyName}!");
+
+    // Celebrate the knockout
+    if (!IsEmoting)
+    {
+        PerformEmote(Emote.Taunt);
+    }
+
+    // Update strategy - become more aggressive after successful kill
+    // Track personal kill count for adaptive behavior
+}
+```
+
+**Key Differences from VisibleEnemyDeath:**
+- `EnemyKnockedOut`: Only fires if YOU got the kill (your ball hit them)
+- `VisibleEnemyDeath`: Fires when any visible enemy dies (even if teammate got the kill)
+
+**Strategic Applications:**
+- **Kill Tracking**: Maintain personal elimination statistics
+- **Confidence Building**: Increase aggression after successful eliminations
+- **Celebration**: Trigger emotes or voice lines for successful eliminations
+- **Adaptive AI**: Adjust tactics based on combat performance
+
 ## PowerUpEnterVision
 ```csharp
 protected event Action PowerUpEnterVision;
