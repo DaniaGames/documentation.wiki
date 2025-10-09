@@ -492,9 +492,8 @@ protected override void StartAI()
 
 void OnEnemyDied()
 {
-    Debug.Log("I just eliminated an enemy!");
-    // Could taunt, become more aggressive, or reposition
-    PerformEmote(Emote.Taunt);
+    Debug.Log("An enemy died!");
+    // Could become more aggressive or reposition
 }
 ```
 
@@ -502,7 +501,7 @@ void OnEnemyDied()
 ```csharp
 protected event Action EnemyKnockedOut;
 ```
-Raised when this agent successfully knocks out an enemy with their projectile. Only fires for the agent whose ball caused the knockout, providing precise attribution for eliminations.
+Raised when this agent successfully knocks out an enemy with their projectile. Only fires for the agent whose ball caused the knockout.
 
 ### Usage Example
 ```csharp
@@ -514,13 +513,6 @@ protected override void StartAI()
 void OnEnemyKnockedOut()
 {
     Debug.Log($"{MyName} got a knockout!");
-
-    // Celebrate the knockout
-    if (!IsEmoting)
-    {
-        PerformEmote(Emote.Taunt);
-    }
-
     // Update strategy - become more aggressive after successful kill
     // Track personal kill count for adaptive behavior
 }
@@ -533,7 +525,6 @@ void OnEnemyKnockedOut()
 **Strategic Applications:**
 - **Kill Tracking**: Maintain personal elimination statistics
 - **Confidence Building**: Increase aggression after successful eliminations
-- **Celebration**: Trigger emotes or voice lines for successful eliminations
 - **Adaptive AI**: Adjust tactics based on combat performance
 
 ## PowerUpEnterVision
