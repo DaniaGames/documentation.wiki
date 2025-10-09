@@ -281,6 +281,7 @@ PowerUpExitVision += OnPowerUpLost;         // Power-up lost
 ### Combat Events
 ```csharp
 BallDetected += OnIncomingBall;             // Ball heading towards you
+EnemyKnockedOut += OnEnemyKnockedOut;       // You knocked out an enemy (takes BaseAI param)
 VisibleFriendlyDeath += OnAllyDied;         // Ally was killed
 VisibleEnemyDeath += OnEnemyDied;           // Enemy was killed
 DodgeComplete += OnDodgeFinished;           // Dodge maneuver finished
@@ -544,6 +545,16 @@ public class MyAI : BaseAI
         {
             Vector3 dodgeDir = Vector3.Cross((ball.transform.position - transform.position).normalized, Vector3.up);
             StartDodge(dodgeDir);
+        }
+    }
+
+    private void OnEnemyKnockedOut(BaseAI victim)
+    {
+        Debug.Log($"{MyName} knocked out {victim.MyName}!");
+        // Celebrate with emote
+        if (!IsEmoting)
+        {
+            PerformEmote(Emote.Taunt);
         }
     }
 }
