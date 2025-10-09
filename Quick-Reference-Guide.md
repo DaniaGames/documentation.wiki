@@ -551,11 +551,7 @@ public class MyAI : BaseAI
     private void OnEnemyKnockedOut()
     {
         Debug.Log($"{MyName} got a knockout!");
-        // Celebrate with emote
-        if (!IsEmoting)
-        {
-            PerformEmote(Emote.Taunt);
-        }
+        // Track kills, adjust strategy, etc.
     }
 }
 ```
