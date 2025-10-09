@@ -500,7 +500,7 @@ void OnEnemyDied()
 
 ## EnemyKnockedOut
 ```csharp
-protected event Action<BaseAI> EnemyKnockedOut;
+protected event Action EnemyKnockedOut;
 ```
 Raised when this agent successfully knocks out an enemy with their projectile. Only fires for the agent whose ball caused the knockout, providing precise attribution for eliminations.
 
@@ -511,9 +511,9 @@ protected override void StartAI()
     EnemyKnockedOut += OnEnemyKnockedOut;
 }
 
-void OnEnemyKnockedOut(BaseAI victim)
+void OnEnemyKnockedOut()
 {
-    Debug.Log($"{MyName} knocked out {victim.MyName}!");
+    Debug.Log($"{MyName} got a knockout!");
 
     // Celebrate the knockout
     if (!IsEmoting)
